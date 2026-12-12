@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Punyam</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.3) 0%, rgba(255, 165, 0, 0.3) 30%, rgba(255, 140, 0, 0.3) 60%, rgba(205, 133, 63, 0.3) 100%),
+                        url('https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Lord_Vishnu_-_Sri_Mariamman_Temple%2C_Singapore.jpg/1280px-Lord_Vishnu_-_Sri_Mariamman_Temple%2C_Singapore.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 30% 50%, rgba(255, 215, 0, 0.4) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 50%, rgba(255, 140, 0, 0.3) 0%, transparent 50%),
+                        linear-gradient(135deg, rgba(139, 69, 19, 0.2) 0%, rgba(205, 133, 63, 0.2) 100%);
+            pointer-events: none;
+        }
+
+        .login-card {
+            background: linear-gradient(145deg, #FFF8DC 0%, #FFFACD 50%, #FFEFD5 100%);
+            border-radius: 20px;
+            box-shadow: 0 25px 70px rgba(139, 69, 19, 0.4),
+                        0 0 60px rgba(255, 215, 0, 0.3);
+            border: 3px solid #DAA520;
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .login-card::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: -3px;
+            right: -3px;
+            bottom: -3px;
+            background: linear-gradient(45deg, #FFD700, #FFA500, #FF8C00, #DAA520, #FFD700);
+            border-radius: 23px;
+            z-index: -1;
+            opacity: 0.5;
+        }
+
+        .logo-section {
+            text-align: center;
+            padding: 30px 30px 20px;
+            border-bottom: 2px solid #DAA520;
+        }
+
+        .logo-section h1 {
+            color: #8B4513;
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .logo-icon {
+            font-size: 48px;
+            animation: float 3s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .form-section {
+            padding: 30px;
+        }
+
+        .form-label {
+            color: #8B4513;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-control {
+            border: 2px solid #DAA520;
+            border-radius: 10px;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: #FFD700;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+            background: white;
+        }
+
+        .btn-astrologer {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 50%, #FF8C00 100%);
+            color: #8B4513;
+            border: 2px solid #DAA520;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 12px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(139, 69, 19, 0.3);
+        }
+
+        .btn-astrologer:hover {
+            background: linear-gradient(135deg, #FFA500 0%, #FF8C00 50%, #FF6347 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 69, 19, 0.4);
+            color: #8B4513;
+        }
+
+        .btn-astrologer:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .alert-error {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #CD5C5C;
+            color: #8B0000;
+            border-radius: 10px;
+            padding: 12px;
+            font-weight: 500;
+        }
+
+        .loading-spinner {
+            color: #8B4513;
+            font-weight: 500;
+        }
+
+        .loading-spinner i {
+            color: #FFD700;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-5 col-lg-4">
+                <div class="login-card">
+                    <div class="logo-section">
+                        <div class="logo-icon"></div>
+                        <h1></h1>
+                        <p class="text-muted mb-0">Astrologer Portal</p>
+                    </div>
+                    <div class="form-section">
+                        <form id="loginForm">
+                            <div class="mb-4">
+                                <label for="astrologerId" class="form-label">Astrologer ID</label>
+                                <input type="text" class="form-control" id="astrologerId" required placeholder="Enter your Astrologer ID">
+                            </div>
+                            <button type="submit" class="btn btn-astrologer w-100" id="loginBtn">
+                                <i class="fas fa-sign-in-alt me-2"></i> Enter
+                            </button>
+                            <div class="alert alert-error mt-3" id="error" style="display: none;"></div>
+                            <div class="loading-spinner mt-3 text-center" id="loading" style="display: none;">
+                                <i class="fas fa-spinner fa-spin me-2"></i> Checking...
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const astrologerId = document.getElementById('astrologerId').value;
+            const loginBtn = document.getElementById('loginBtn');
+            const errorDiv = document.getElementById('error');
+            const loadingDiv = document.getElementById('loading');
+
+            loginBtn.disabled = true;
+            errorDiv.style.display = 'none';
+            loadingDiv.style.display = 'block';
+
+            // Simple direct login - store ID and redirect
+            if (astrologerId && astrologerId.trim() !== '') {
+                localStorage.setItem('astrologer_id', astrologerId);
+                localStorage.setItem('astrologer_name', 'Astrologer');
+
+                // Redirect to astrologer page
+                window.location.href = '/astrologer-page/';
+            } else {
+                errorDiv.textContent = 'Please enter an Astrologer ID';
+                errorDiv.style.display = 'block';
+                loginBtn.disabled = false;
+                loadingDiv.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

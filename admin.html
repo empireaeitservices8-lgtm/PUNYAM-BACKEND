@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Punyam Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            padding: 15px 30px;
+            background: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .nav-tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .section-header h2 {
+            color: #333;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .table th,
+        .table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-confirmed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-completed {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            color: #333;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* Astrologer Cards */
+        .astrologer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .astrologer-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            border: 1px solid #eee;
+        }
+
+        .astrologer-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+
+        .astrologer-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .astrologer-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .astrologer-info h3 {
+            color: #333;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .astrologer-info p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        astrologer-stats {
+            display: flex;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .stat {
+            background: #f8f9fa;
+            padding: 8px 12px;
+            border-radius: 8px;
+            text-align: center;
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .astrologer-languages {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 15px 0;
+        }
+
+        .language-tag {
+            background: #e0e7ff;
+            color: #4338ca;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .astrologer-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .astrologer-actions .btn {
+            flex: 1;
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        .availability-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 26px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: #667eea;
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 16px;
+            color: white;
+        }
+
+        .stat-card h3 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .success {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔮 Punyam Admin Panel</h1>
+            <p>Manage your astrology consultation platform</p>
+        </div>
+
+        <div class="stats-cards">
+            <div class="stat-card">
+                <h3 id="totalUsers">0</h3>
+                <p>Total Users</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="totalAstrologers">0</h3>
+                <p>Astrologers</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="totalBookings">0</h3>
+                <p>Total Bookings</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="totalRevenue">₹0</h3>
+                <p>Total Revenue</p>
+            </div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('dashboard')">Dashboard</button>
+            <button class="nav-tab" onclick="showTab('astrologers')">Astrologers</button>
+            <button class="nav-tab" onclick="showTab('bookings')">Bookings</button>
+            <button class="nav-tab" onclick="showTab('users')">Users</button>
+            <button class="nav-tab" onclick="showTab('languages')">Languages</button>
+            <button class="nav-tab" onclick="showTab('topics')">Topics</button>
+            <button class="nav-tab" onclick="showTab('timeslots')">Time Slots</button>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="section-header">
+                <h2>Dashboard Overview</h2>
+            </div>
+            <div id="dashboardContent">
+                <div class="loading">Loading dashboard data...</div>
+            </div>
+        </div>
+
+        <!-- Astrologers Tab -->
+        <div id="astrologers" class="tab-content">
+            <div class="section-header">
+                <h2>Astrologers Management</h2>
+                <button class="btn btn-primary" onclick="openAstrologerModal()">+ Add Astrologer</button>
+            </div>
+            <div id="astrologersContent">
+                <div class="loading">Loading astrologers...</div>
+            </div>
+        </div>
+
+        <!-- Bookings Tab -->
+        <div id="bookings" class="tab-content">
+            <div class="section-header">
+                <h2>Bookings Management</h2>
+            </div>
+            <div id="bookingsContent">
+                <div class="loading">Loading bookings...</div>
+            </div>
+        </div>
+
+        <!-- Users Tab -->
+        <div id="users" class="tab-content">
+            <div class="section-header">
+                <h2>Users Management</h2>
+            </div>
+            <div id="usersContent">
+                <div class="loading">Loading users...</div>
+            </div>
+        </div>
+
+        <!-- Languages Tab -->
+        <div id="languages" class="tab-content">
+            <div class="section-header">
+                <h2>Languages</h2>
+                <button class="btn btn-primary" onclick="openLanguageModal()">+ Add Language</button>
+            </div>
+            <div id="languagesContent">
+                <div class="loading">Loading languages...</div>
+            </div>
+        </div>
+
+        <!-- Topics Tab -->
+        <div id="topics" class="tab-content">
+            <div class="section-header">
+                <h2>Consultation Topics</h2>
+                <button class="btn btn-primary" onclick="openTopicModal()">+ Add Topic</button>
+            </div>
+            <div id="topicsContent">
+                <div class="loading">Loading topics...</div>
+            </div>
+        </div>
+
+        <!-- Time Slots Tab -->
+        <div id="timeslots" class="tab-content">
+            <div class="section-header">
+                <h2>Time Slots</h2>
+            </div>
+            <div id="timeslotsContent">
+                <div class="loading">Loading time slots...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Astrologer Modal -->
+    <div id="astrologerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="astrologerModalTitle">Add Astrologer</h3>
+                <button class="close-btn" onclick="closeAstrologerModal()">&times;</button>
+            </div>
+            <form id="astrologerForm">
+                <input type="hidden" id="astrologerId">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" id="astrologerName" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="astrologerEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Bio</label>
+                    <textarea id="astrologerBio" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Experience Years</label>
+                    <input type="number" id="astrologerExperience" required>
+                </div>
+                <div class="form-group">
+                    <label>Price Per Minute</label>
+                    <input type="number" step="0.01" id="astrologerPrice" required>
+                </div>
+                <div class="form-group">
+                    <label>Consultation Types</label>
+                    <select id="astrologerConsultationType">
+                        <option value="speak_now">Speak Now</option>
+                        <option value="book_call">Book Call</option>
+                        <option value="both">Both</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="text" id="astrologerPhone" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Astrologer</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Language Modal -->
+    <div id="languageModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="languageModalTitle">Add Language</h3>
+                <button class="close-btn" onclick="closeLanguageModal()">&times;</button>
+            </div>
+            <form id="languageForm">
+                <input type="hidden" id="languageId">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" id="languageName" required>
+                </div>
+                <div class="form-group">
+                    <label>Code</label>
+                    <input type="text" id="languageCode" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Language</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Topic Modal -->
+    <div id="topicModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="topicModalTitle">Add Topic</h3>
+                <button class="close-btn" onclick="closeTopicModal()">&times;</button>
+            </div>
+            <form id="topicForm">
+                <input type="hidden" id="topicId">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" id="topicName" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="topicDescription" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Topic</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://punyam.pythonanywhere.com/api';
+
+        // Tab Navigation
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+
+            // Load data based on tab
+            switch(tabId) {
+                case 'dashboard':
+                    loadDashboard();
+                    break;
+                case 'astrologers':
+                    loadAstrologers();
+                    break;
+                case 'bookings':
+                    loadBookings();
+                    break;
+                case 'users':
+                    loadUsers();
+                    break;
+                case 'languages':
+                    loadLanguages();
+                    break;
+                case 'topics':
+                    loadTopics();
+                    break;
+                case 'timeslots':
+                    loadTimeSlots();
+                    break;
+            }
+        }
+
+        // API Helper Functions
+        async function fetchData(endpoint) {
+            try {
+                const response = await fetch(`${API_BASE}${endpoint}`);
+                return await response.json();
+            } catch (error) {
+                console.error('Error fetching data:', error);
+                return null;
+            }
+        }
+
+        async function postData(endpoint, data) {
+            try {
+                const response = await fetch(`${API_BASE}${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                return await response.json();
+            } catch (error) {
+                console.error('Error posting data:', error);
+                return null;
+            }
+        }
+
+        async function putData(endpoint, data) {
+            try {
+                const response = await fetch(`${API_BASE}${endpoint}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                return await response.json();
+            } catch (error) {
+                console.error('Error updating data:', error);
+                return null;
+            }
+        }
+
+        async function deleteData(endpoint) {
+            try {
+                const response = await fetch(`${API_BASE}${endpoint}`, {
+                    method: 'DELETE'
+                });
+                return response.ok;
+            } catch (error) {
+                console.error('Error deleting data:', error);
+                return false;
+            }
+        }
+
+        // Dashboard
+        async function loadDashboard() {
+            const content = document.getElementById('dashboardContent');
+            content.innerHTML = '<div class="loading">Loading dashboard...</div>';
+
+            const users = await fetchData('/auth/profile/?user_id=1');
+            const astrologers = await fetchData('/astrologers/');
+            const bookings = await fetchData('/bookings/');
+
+            document.getElementById('totalUsers').textContent = users ? 1 : 0;
+            document.getElementById('totalAstrologers').textContent = astrologers?.count || 0;
+            document.getElementById('totalBookings').textContent = bookings?.count || 0;
+
+            const revenue = bookings?.results?.reduce((sum, b) => sum + parseFloat(b.amount || 0), 0) || 0;
+            document.getElementById('totalRevenue').textContent = `₹${revenue.toFixed(2)}`;
+
+            content.innerHTML = `
+                <h3>Recent Bookings</h3>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Reference</th>
+                            <th>User</th>
+                            <th>Astrologer</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${bookings?.results?.slice(0, 5).map(b => `
+                            <tr>
+                                <td>${b.booking_reference}</td>
+                                <td>${b.user_details?.first_name} ${b.user_details?.last_name}</td>
+                                <td>${b.astrologer_details?.name}</td>
+                                <td>₹${b.amount}</td>
+                                <td><span class="status-badge status-${b.status}">${b.status}</span></td>
+                            </tr>
+                        `).join('') || '<tr><td colspan="5">No bookings found</td></tr>'}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        // Astrologers
+        async function loadAstrologers() {
+            const content = document.getElementById('astrologersContent');
+            content.innerHTML = '<div class="loading">Loading astrologers...</div>';
+
+            const data = await fetchData('/astrologers/');
+
+            if (!data || !data.results) {
+                content.innerHTML = '<p>No astrologers found</p>';
+                return;
+            }
+
+            content.innerHTML = `
+                <div class="astrologer-grid">
+                    ${data.results.map(astro => `
+                        <div class="astrologer-card">
+                            <div class="astrologer-header">
+                                <div class="astrologer-avatar">${astro.name.charAt(0)}</div>
+                                <div class="astrologer-info">
+                                    <h3>${astro.name}</h3>
+                                    <p>${astro.experience_years} years experience</p>
+                                </div>
+                            </div>
+                            <div class="astrologer-stats">
+                                <div class="stat">
+                                    <div class="stat-value">⭐ ${astro.rating}</div>
+                                    <div class="stat-label">Rating</div>
+                                </div>
+                                <div class="stat">
+                                    <div class="stat-value">${astro.total_reviews}</div>
+                                    <div class="stat-label">Reviews</div>
+                                </div>
+                                <div class="stat">
+                                    <div class="stat-value">₹${astro.price_per_minute}</div>
+                                    <div class="stat-label">Per Min</div>
+                                </div>
+                            </div>
+                            <div class="astrologer-languages">
+                                ${astro.languages.map(lang => `<span class="language-tag">${lang.name}</span>`).join('')}
+                            </div>
+                            <p style="color: #666; font-size: 13px; margin: 10px 0;">${astro.bio}</p>
+                            <div class="availability-toggle">
+                                <label class="toggle-switch">
+                                    <input type="checkbox" ${astro.is_available ? 'checked' : ''} onchange="toggleAstrologerAvailability(${astro.id}, this.checked)">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <span style="font-size: 14px; color: #666;">${astro.is_available ? 'Available' : 'Unavailable'}</span>
+                            </div>
+                            <div class="astrologer-actions">
+                                <button class="btn btn-primary" onclick="editAstrologer(${astro.id})">Edit</button>
+                                <button class="btn btn-danger" onclick="deleteAstrologer(${astro.id})">Delete</button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        async function toggleAstrologerAvailability(id, isAvailable) {
+            const result = await putData(`/astrologers/${id}/`, { is_available: isAvailable });
+            if (result) {
+                loadAstrologers();
+            }
+        }
+
+        function openAstrologerModal(id = null) {
+            document.getElementById('astrologerModal').classList.add('active');
+            document.getElementById('astrologerModalTitle').textContent = id ? 'Edit Astrologer' : 'Add Astrologer';
+            document.getElementById('astrologerForm').reset();
+            document.getElementById('astrologerId').value = id || '';
+        }
+
+        function closeAstrologerModal() {
+            document.getElementById('astrologerModal').classList.remove('active');
+        }
+
+        async function editAstrologer(id) {
+            const astrologers = await fetchData('/astrologers/');
+            const astro = astrologers.results.find(a => a.id === id);
+            if (astro) {
+                openAstrologerModal(id);
+                document.getElementById('astrologerName').value = astro.name;
+                document.getElementById('astrologerEmail').value = astro.user_details?.email || '';
+                document.getElementById('astrologerBio').value = astro.bio;
+                document.getElementById('astrologerExperience').value = astro.experience_years;
+                document.getElementById('astrologerPrice').value = astro.price_per_minute;
+                document.getElementById('astrologerConsultationType').value = astro.consultation_types;
+                document.getElementById('astrologerPhone').value = astro.user_details?.phone || '';
+            }
+        }
+
+        async function deleteAstrologer(id) {
+            if (confirm('Are you sure you want to delete this astrologer?')) {
+                const result = await deleteData(`/astrologers/${id}/`);
+                if (result) {
+                    loadAstrologers();
+                }
+            }
+        }
+
+        document.getElementById('astrologerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('astrologerId').value;
+            const data = {
+                name: document.getElementById('astrologerName').value,
+                bio: document.getElementById('astrologerBio').value,
+                experience_years: parseInt(document.getElementById('astrologerExperience').value),
+                price_per_minute: parseFloat(document.getElementById('astrologerPrice').value),
+                consultation_types: document.getElementById('astrologerConsultationType').value
+            };
+
+            let result;
+            if (id) {
+                result = await putData(`/astrologers/${id}/`, data);
+            } else {
+                // For new astrologer, we need to create user first
+                const userData = {
+                    email: document.getElementById('astrologerEmail').value,
+                    first_name: document.getElementById('astrologerName').value.split(' ')[0],
+                    last_name: document.getElementById('astrologerName').value.split(' ')[1] || '',
+                    phone: document.getElementById('astrologerPhone').value,
+                    password: 'password123'
+                };
+                const user = await postData('/auth/register/', userData);
+                if (user) {
+                    data.user = user.user.id;
+                    result = await postData('/astrologers/', data);
+                }
+            }
+
+            if (result) {
+                closeAstrologerModal();
+                loadAstrologers();
+            }
+        });
+
+        // Bookings
+        async function loadBookings() {
+            const content = document.getElementById('bookingsContent');
+            content.innerHTML = '<div class="loading">Loading bookings...</div>';
+
+            const data = await fetchData('/bookings/');
+
+            if (!data || !data.results) {
+                content.innerHTML = '<p>No bookings found</p>';
+                return;
+            }
+
+            content.innerHTML = `
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Reference</th>
+                            <th>User</th>
+                            <th>Astrologer</th>
+                            <th>Date & Time</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${data.results.map(b => `
+                            <tr>
+                                <td>${b.booking_reference}</td>
+                                <td>${b.user_details?.first_name} ${b.user_details?.last_name}</td>
+                                <td>${b.astrologer_details?.name}</td>
+                                <td>${b.time_slot_details?.date} ${b.time_slot_details?.time}</td>
+                                <td>₹${b.amount}</td>
+                                <td><span class="status-badge status-${b.status}">${b.status}</span></td>
+                                <td>
+                                    ${b.status === 'pending' ? `
+                                        <button class="btn btn-success" onclick="confirmBooking('${b.id}')">Confirm</button>
+                                        <button class="btn btn-danger" onclick="cancelBooking('${b.id}')">Cancel</button>
+                                    ` : ''}
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        async function confirmBooking(id) {
+            const result = await postData(`/bookings/${id}/confirm_payment/`, {});
+            if (result) {
+                loadBookings();
+            }
+        }
+
+        async function cancelBooking(id) {
+            if (confirm('Are you sure you want to cancel this booking?')) {
+                const result = await postData(`/bookings/${id}/cancel/`, {});
+                if (result) {
+                    loadBookings();
+                }
+            }
+        }
+
+        // Users
+        async function loadUsers() {
+            const content = document.getElementById('usersContent');
+            content.innerHTML = '<div class="loading">Loading users...</div>';
+
+            const data = await fetchData('/auth/profile/?user_id=2');
+
+            if (!data) {
+                content.innerHTML = '<p>No users found</p>';
+                return;
+            }
+
+            content.innerHTML = `
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>${data.id}</td>
+                            <td>${data.first_name} ${data.last_name}</td>
+                            <td>${data.email}</td>
+                            <td>${data.phone}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+        }
+
+        // Languages
+        async function loadLanguages() {
+            const content = document.getElementById('languagesContent');
+            content.innerHTML = '<div class="loading">Loading languages...</div>';
+
+            const data = await fetchData('/languages/');
+
+            if (!data || !data.results) {
+                content.innerHTML = '<p>No languages found</p>';
+                return;
+            }
+
+            content.innerHTML = `
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Code</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${data.results.map(l => `
+                            <tr>
+                                <td>${l.name}</td>
+                                <td>${l.code}</td>
+                                <td>
+                                    <button class="btn btn-danger" onclick="deleteLanguage(${l.id})">Delete</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function openLanguageModal() {
+            document.getElementById('languageModal').classList.add('active');
+            document.getElementById('languageForm').reset();
+        }
+
+        function closeLanguageModal() {
+            document.getElementById('languageModal').classList.remove('active');
+        }
+
+        async function deleteLanguage(id) {
+            if (confirm('Are you sure you want to delete this language?')) {
+                const result = await deleteData(`/languages/${id}/`);
+                if (result) {
+                    loadLanguages();
+                }
+            }
+        }
+
+        document.getElementById('languageForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                name: document.getElementById('languageName').value,
+                code: document.getElementById('languageCode').value
+            };
+            const result = await postData('/languages/', data);
+            if (result) {
+                closeLanguageModal();
+                loadLanguages();
+            }
+        });
+
+        // Topics
+        async function loadTopics() {
+            const content = document.getElementById('topicsContent');
+            content.innerHTML = '<div class="loading">Loading topics...</div>';
+
+            const data = await fetchData('/topics/');
+
+            if (!data || !data.results) {
+                content.innerHTML = '<p>No topics found</p>';
+                return;
+            }
+
+            content.innerHTML = `
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${data.results.map(t => `
+                            <tr>
+                                <td>${t.name}</td>
+                                <td>${t.description}</td>
+                                <td>
+                                    <button class="btn btn-danger" onclick="deleteTopic(${t.id})">Delete</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function openTopicModal() {
+            document.getElementById('topicModal').classList.add('active');
+            document.getElementById('topicForm').reset();
+        }
+
+        function closeTopicModal() {
+            document.getElementById('topicModal').classList.remove('active');
+        }
+
+        async function deleteTopic(id) {
+            if (confirm('Are you sure you want to delete this topic?')) {
+                const result = await deleteData(`/topics/${id}/`);
+                if (result) {
+                    loadTopics();
+                }
+            }
+        }
+
+        document.getElementById('topicForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                name: document.getElementById('topicName').value,
+                description: document.getElementById('topicDescription').value
+            };
+            const result = await postData('/topics/', data);
+            if (result) {
+                closeTopicModal();
+                loadTopics();
+            }
+        });
+
+        // Time Slots
+        async function loadTimeSlots() {
+            const content = document.getElementById('timeslotsContent');
+            content.innerHTML = '<div class="loading">Loading time slots...</div>';
+
+            const data = await fetchData('/time-slots/');
+
+            if (!data || !data.results) {
+                content.innerHTML = '<p>No time slots found</p>';
+                return;
+            }
+
+            content.innerHTML = `
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Astrologer</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Period</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${data.results.slice(0, 20).map(t => `
+                            <tr>
+                                <td>${t.astrologer_name}</td>
+                                <td>${t.date}</td>
+                                <td>${t.time}</td>
+                                <td>${t.period}</td>
+                                <td><span class="status-badge ${t.is_booked ? 'status-cancelled' : 'status-confirmed'}">${t.is_booked ? 'Booked' : 'Available'}</span></td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDashboard();
+        });
+    </script>
+</body>
+</html>

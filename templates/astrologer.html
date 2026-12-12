@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astrologer Panel - Punyam</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.20.1.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            color: #000;
+        }
+
+        .navbar-astrologer {
+            background: #ffffff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-bottom: 3px solid #FFF59D;
+            position: relative;
+            z-index: 1;
+        }
+
+        .navbar-brand {
+            color: #000 !important;
+            font-weight: 700;
+            font-size: 24px;
+            letter-spacing: 1px;
+        }
+
+        .navbar-brand::before {
+            content: '';
+            font-size: 28px;
+        }
+
+        .btn-logout {
+            background: #FFF59D;
+            border: 2px solid #FFEB3B;
+            color: #000;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-logout:hover {
+            background: #FFF9C4;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            color: #000;
+        }
+
+        .main-content {
+            padding: 40px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-astrologer {
+            background: #ffffff;
+            border: 2px solid #FFF59D;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+        }
+
+        .card-header-astrologer {
+            background: #FFF59D;
+            color: #000;
+            border-bottom: 2px solid #FFEB3B;
+            border-radius: 13px 13px 0 0;
+            padding: 20px;
+        }
+
+        .card-header-astrologer h2 {
+            font-size: 22px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .card-header-astrologer h2::before {
+            content: '';
+            font-size: 26px;
+        }
+
+        .video-call-card {
+            background: #ffffff;
+            border: 2px solid #FFF59D;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s;
+        }
+
+        .video-call-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .video-call-card h5 {
+            color: #000;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .video-call-card p {
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .btn-join {
+            background: #FFF59D;
+            border: 2px solid #FFEB3B;
+            color: #000;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-join:hover {
+            background: #FFF9C4;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            color: #000;
+        }
+
+        .btn-end {
+            background: #dc3545;
+            border-color: #dc3545;
+            color: white;
+            font-weight: 600;
+        }
+
+        .btn-end:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        /* Video Call Fullscreen Stage (Matches Frontend Call UI) */
+        .modal-astrologer {
+            background: rgba(0, 0, 0, 0.85);
+            padding: 0 !important;
+        }
+
+        .modal-astrologer .modal-dialog {
+            max-width: 100vw;
+            width: 100vw;
+            height: 100vh;
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content-astrologer {
+            width: 100%;
+            height: 100%;
+            background: #0f0f12;
+            border: none;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        #video-container {
+            width: 100%;
+            height: 100%;
+            min-height: 420px;
+            background: #0f0f12;
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+        }
+
+        #remote-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            background: #0f0f12;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        #remote-video > div,
+        #remote-video video {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover;
+        }
+
+        #call-timer-pill {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 20;
+            background: rgba(36, 36, 40, 0.78);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            color: #ffffff;
+            padding: 8px 18px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 16px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.4px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+            pointer-events: none;
+            transition: background 0.3s ease;
+        }
+
+        #call-timer-pill.timer-warning {
+            background: rgba(220, 38, 38, 0.88);
+        }
+
+        #remote-name-pill {
+            position: absolute;
+            bottom: 96px;
+            left: 22px;
+            z-index: 20;
+            background: rgba(24, 24, 28, 0.75);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            color: #ffffff;
+            padding: 7px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            pointer-events: none;
+            max-width: 45%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        #local-video-card {
+            position: absolute;
+            bottom: 96px;
+            right: 24px;
+            width: 245px;
+            height: 180px;
+            background: #1c1c20;
+            border-radius: 14px;
+            border: 1.5px solid rgba(255, 255, 255, 0.22);
+            z-index: 15;
+            overflow: hidden;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+        }
+
+        #local-video {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #local-video > div:not(.local-camera-notice),
+        #local-video video {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover;
+        }
+
+        .local-you-pill {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            z-index: 16;
+            background: rgba(18, 18, 22, 0.75);
+            color: #ffffff;
+            padding: 3px 11px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            pointer-events: none;
+        }
+
+        .local-camera-notice {
+            color: #fca5a5;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.35;
+            text-align: center;
+            padding: 10px;
+        }
+
+        #camera-error-banner {
+            display: none;
+            position: absolute;
+            top: 70px;
+            left: 20px;
+            max-width: 360px;
+            background: rgba(220, 38, 38, 0.92);
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            z-index: 22;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        #call-status {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ffffff;
+            background: rgba(24, 24, 28, 0.8);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 8px 20px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            z-index: 22;
+            max-width: calc(100% - 220px);
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .call-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 25;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 10px 22px;
+            background: rgba(20, 20, 24, 0.86);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.48);
+        }
+
+        .ctrl-circle-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            font-size: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .ctrl-circle-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.24);
+            transform: scale(1.05);
+        }
+
+        .ctrl-circle-btn.ctrl-off {
+            background: #ef4444;
+            color: #ffffff;
+        }
+
+        .ctrl-circle-btn.ctrl-off:hover:not(:disabled) {
+            background: #dc2626;
+        }
+
+        .ctrl-circle-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .controls-divider {
+            width: 1px;
+            height: 28px;
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .ctrl-end-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: none;
+            background: #ef4444;
+            color: #ffffff;
+            font-size: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .ctrl-end-btn:hover {
+            background: #dc2626;
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 576px) {
+            .modal-astrologer .modal-dialog {
+                padding: 0;
+            }
+
+            .modal-content-astrologer,
+            #video-container {
+                border-radius: 0;
+            }
+
+            #local-video-card {
+                width: 130px;
+                height: 98px;
+                bottom: 92px;
+                right: 14px;
+            }
+
+            #remote-name-pill {
+                bottom: 92px;
+                left: 14px;
+                font-size: 13px;
+            }
+
+            #call-status {
+                top: 64px;
+                max-width: calc(100% - 28px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-astrologer">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#"></a>
+            <div class="d-flex align-items-center">
+                <div class="me-3 text-end">
+                    <span class="d-block small text-muted">Welcome</span>
+                    <span id="astrologerName" class="fw-bold">Loading...</span>
+                </div>
+                <button class="btn-logout" onclick="logout()">
+                    <i class="fas fa-sign-out-alt me-2"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="container">
+            <div class="card card-astrologer">
+                <div class="card-header card-header-astrologer">
+                    <h2>Consultations &amp; Bookings</h2>
+                </div>
+                <div class="card-body">
+                    <div id="video-calls" class="row g-4">
+                        <div class="col-12 text-center">
+                            <p>Loading...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video Call Interface -->
+    <div id="video-call-interface" class="modal modal-astrologer" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-content-astrologer">
+                <div id="video-container">
+                    <div id="remote-video"></div>
+
+                    <div id="call-timer-pill">
+                        <i class="far fa-clock"></i>
+                        <span id="call-timer-text">00:00</span>
+                    </div>
+
+                    <div id="call-status"></div>
+                    <div id="camera-error-banner" role="alert"></div>
+
+                    <div id="remote-name-pill">Customer</div>
+
+                    <div id="local-video-card">
+                        <div id="local-video"></div>
+                        <span class="local-you-pill">You</span>
+                    </div>
+
+                    <div class="call-controls">
+                        <button id="mute-btn" type="button" class="ctrl-circle-btn" onclick="toggleMute()" title="Mute / Unmute">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                        <button id="video-btn" type="button" class="ctrl-circle-btn" onclick="toggleVideo()" title="Camera On / Off">
+                            <i class="fas fa-video"></i>
+                        </button>
+                        <div class="controls-divider"></div>
+                        <button type="button" class="ctrl-end-btn" onclick="endVideoCall()" title="End Call">
+                            <i class="fas fa-phone-slash"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const MAX_CALL_DURATION_SECONDS = 20 * 60; // 20:00 exact cutoff
+        let agoraClient = null;
+        let localAudioTrack = null;
+        let localVideoTrack = null;
+        let currentCallId = null;
+        let currentBookingId = null;
+        let isJoiningCall = false;
+        let isEndingCall = false;
+        let callTimerInterval = null;
+        let callConnectedAtMs = null;
+        const activeSubscriptions = new Set();
+
+        function formatCallTime(totalSeconds) {
+            const clamped = Math.max(0, Math.min(MAX_CALL_DURATION_SECONDS, Math.floor(totalSeconds)));
+            const mins = String(Math.floor(clamped / 60)).padStart(2, '0');
+            const secs = String(clamped % 60).padStart(2, '0');
+            return `${mins}:${secs}`;
+        }
+
+        function stopCallTimer() {
+            if (callTimerInterval) {
+                clearInterval(callTimerInterval);
+                callTimerInterval = null;
+            }
+        }
+
+        function resetCallTimer() {
+            stopCallTimer();
+            callConnectedAtMs = null;
+            const timerText = document.getElementById('call-timer-text');
+            if (timerText) timerText.textContent = '00:00';
+            const timerPill = document.getElementById('call-timer-pill');
+            if (timerPill) timerPill.classList.remove('timer-warning');
+        }
+
+        function startCallTimer() {
+            if (callConnectedAtMs !== null) return; // Already started for this connected session
+            callConnectedAtMs = Date.now();
+            const timerText = document.getElementById('call-timer-text');
+            const timerPill = document.getElementById('call-timer-pill');
+            if (timerText) timerText.textContent = '00:00';
+
+            stopCallTimer();
+            callTimerInterval = setInterval(async () => {
+                if (callConnectedAtMs === null) return;
+                const elapsedSec = Math.floor((Date.now() - callConnectedAtMs) / 1000);
+
+                if (timerText) {
+                    timerText.textContent = formatCallTime(elapsedSec);
+                }
+                if (timerPill && elapsedSec >= MAX_CALL_DURATION_SECONDS - 60) {
+                    timerPill.classList.add('timer-warning');
+                }
+
+                if (elapsedSec >= MAX_CALL_DURATION_SECONDS) {
+                    stopCallTimer();
+                    if (timerText) timerText.textContent = '20:00';
+                    const endedCallId = currentCallId;
+                    if (endedCallId) {
+                        await updateCallStatus(endedCallId, 'ended');
+                    }
+                    await endVideoCall({ timedOut: true });
+                }
+            }, 500);
+        }
+
+        function setCallStatus(message) {
+            const statusEl = document.getElementById('call-status');
+            if (!statusEl) return;
+            statusEl.textContent = message || '';
+            statusEl.style.display = message ? 'block' : 'none';
+        }
+
+        function showCameraError(error) {
+            const localContainer = document.getElementById('local-video');
+            const banner = document.getElementById('camera-error-banner');
+            const errName = (error && (error.name || error.code)) ? String(error.name || error.code) : '';
+            let actionableMsg = 'Camera could not start. Check camera connection/permissions and rejoin.';
+
+            if (errName.includes('NotAllowed') || errName.includes('PERMISSION_DENIED')) {
+                actionableMsg = 'Camera permission denied. Allow camera access in your browser address bar and rejoin.';
+            } else if (errName.includes('NotReadable') || errName.includes('DEVICE_IN_USE')) {
+                actionableMsg = 'Camera is in use by another app or browser tab. Close the other app/tab and rejoin.';
+            } else if (errName.includes('NotFound') || errName.includes('DEVICE_NOT_FOUND')) {
+                actionableMsg = 'No camera detected. Connect a camera and rejoin.';
+            }
+
+            if (localContainer) {
+                localContainer.innerHTML = '<div class="local-camera-notice"><i class="fas fa-video-slash d-block mb-1"></i>Camera off</div>';
+            }
+            if (banner) {
+                banner.textContent = actionableMsg;
+                banner.style.display = 'block';
+            }
+        }
+
+        function clearCameraError() {
+            const banner = document.getElementById('camera-error-banner');
+            if (banner) {
+                banner.textContent = '';
+                banner.style.display = 'none';
+            }
+        }
+
+        function resetControlButtons() {
+            const muteBtn = document.getElementById('mute-btn');
+            if (muteBtn) {
+                muteBtn.disabled = false;
+                muteBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+                muteBtn.classList.remove('ctrl-off');
+            }
+            const videoBtn = document.getElementById('video-btn');
+            if (videoBtn) {
+                videoBtn.disabled = false;
+                videoBtn.innerHTML = '<i class="fas fa-video"></i>';
+                videoBtn.classList.remove('ctrl-off');
+            }
+        }
+
+        async function cleanupMediaAndClient() {
+            resetCallTimer();
+
+            if (localAudioTrack) {
+                try {
+                    localAudioTrack.stop();
+                    localAudioTrack.close();
+                } catch (e) {
+                    console.warn('Error closing local audio track:', e);
+                }
+                localAudioTrack = null;
+            }
+
+            if (localVideoTrack) {
+                try {
+                    localVideoTrack.stop();
+                    localVideoTrack.close();
+                } catch (e) {
+                    console.warn('Error closing local video track:', e);
+                }
+                localVideoTrack = null;
+            }
+
+            if (agoraClient) {
+                try {
+                    if (typeof agoraClient.removeAllListeners === 'function') {
+                        agoraClient.removeAllListeners();
+                    }
+                    await agoraClient.leave();
+                } catch (e) {
+                    console.warn('Error leaving Agora client:', e);
+                }
+                agoraClient = null;
+            }
+
+            activeSubscriptions.clear();
+
+            const localContainer = document.getElementById('local-video');
+            if (localContainer) localContainer.innerHTML = '';
+
+            const remoteContainer = document.getElementById('remote-video');
+            if (remoteContainer) remoteContainer.innerHTML = '';
+
+            clearCameraError();
+            resetControlButtons();
+        }
+
+        // Check authentication
+        function checkAuth() {
+            const astrologerId = localStorage.getItem('astrologer_id');
+            if (!astrologerId) {
+                window.location.href = '/login/';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('astrologer_email');
+            localStorage.removeItem('astrologer_id');
+            window.location.href = '/login/';
+        }
+
+        async function loadAstrologerName() {
+            const astrologerId = localStorage.getItem('astrologer_id');
+            if (!astrologerId) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/astrologers/${astrologerId}/`);
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('astrologerName').textContent = data.name || 'Astrologer';
+                } else {
+                    document.getElementById('astrologerName').textContent = 'Astrologer';
+                }
+            } catch (error) {
+                console.error('Error loading astrologer name:', error);
+                document.getElementById('astrologerName').textContent = 'Astrologer';
+            }
+        }
+
+        function escapeHtmlText(val) {
+            return String(val ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function getBookingStatusBadge(booking) {
+            const isCompleted = booking.status === 'completed' || booking.call_status === 'completed';
+            const isInCall = !isCompleted && (
+                booking.call_status === 'in_call'
+                || (currentBookingId && String(currentBookingId) === String(booking.id))
+            );
+            if (isCompleted) {
+                return '<span class="badge bg-secondary">Completed</span>';
+            }
+            if (isInCall) {
+                return '<span class="badge bg-primary">In Call</span>';
+            }
+            if (booking.status === 'confirmed') {
+                return '<span class="badge bg-success">Confirmed</span>';
+            }
+            if (booking.status === 'pending') {
+                return '<span class="badge bg-warning text-dark">Pending</span>';
+            }
+            return `<span class="badge bg-danger">${escapeHtmlText(booking.status)}</span>`;
+        }
+
+        async function loadBookings() {
+            const astrologerId = localStorage.getItem('astrologer_id');
+            const container = document.getElementById('video-calls') || document.getElementById('bookings');
+            if (!container || !astrologerId) return;
+
+            try {
+                const response = await fetch(`/api/bookings/?astrologer=${encodeURIComponent(astrologerId)}&page_size=100`, {
+                    cache: 'no-store'
+                });
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    container.innerHTML = `<div class="col-12 text-center"><p class="text-danger">Error loading bookings (Status: ${response.status})</p><p class="small">${escapeHtmlText(errorText.slice(0, 180))}</p></div>`;
+                    return;
+                }
+
+                const data = await response.json();
+                const list = Array.isArray(data) ? data : (data.results || []);
+
+                if (currentBookingId && !isEndingCall) {
+                    const activeBk = list.find(b => String(b.id) === String(currentBookingId));
+                    if (activeBk && (activeBk.status === 'completed' || activeBk.call_status === 'completed')) {
+                        endVideoCall({ remoteEnded: true });
+                        return;
+                    }
+                }
+
+                if (list.length > 0) {
+                    container.innerHTML = list.map(booking => {
+                        const isCompleted = booking.status === 'completed' || booking.call_status === 'completed';
+                        const isCancelledOrFailed = booking.status === 'cancelled' || booking.status === 'payment_failed';
+                        const isLocalActiveCall = !isCompleted && currentBookingId && String(currentBookingId) === String(booking.id);
+                        const isInCall = !isCompleted && (booking.call_status === 'in_call' || isLocalActiveCall);
+                        const clientName = booking.user_details
+                            ? `${booking.user_details.first_name || ''} ${booking.user_details.last_name || ''}`.trim() || 'Customer'
+                            : 'N/A';
+                        const userId = booking.user ? booking.user : (booking.user_details ? booking.user_details.id : '');
+
+                        let actionHtml = '';
+                        if (!isCompleted && !isCancelledOrFailed) {
+                            if (booking.status === 'pending') {
+                                actionHtml += `
+                                    <button class="btn btn-success w-100 mb-2" onclick="confirmBooking('${booking.id}')">
+                                        <i class="fas fa-check me-2"></i> Confirm Booking
+                                    </button>
+                                `;
+                            }
+                            if (isLocalActiveCall) {
+                                actionHtml += `
+                                    <button class="btn btn-primary w-100 mt-2" disabled>
+                                        <i class="fas fa-phone-volume me-2"></i> In Call
+                                    </button>
+                                `;
+                            } else if (booking.status === 'confirmed' || isInCall) {
+                                actionHtml += `
+                                    <button class="btn btn-join w-100 mt-2" onclick="initiateCall('${booking.id}', '${astrologerId}', '${userId}')">
+                                        <i class="fas fa-video me-2"></i> Join Call
+                                    </button>
+                                `;
+                            }
+                        }
+
+                        return `
+                            <div class="col-md-6 col-lg-4">
+                                <div class="video-call-card h-100">
+                                    <p class="mb-1"><strong>Reference:</strong> ${escapeHtmlText(booking.booking_reference)}</p>
+                                    <p class="mb-1"><strong>Status:</strong> ${getBookingStatusBadge(booking)}</p>
+                                    <p class="mb-1"><strong>Client:</strong> ${escapeHtmlText(clientName)}</p>
+                                    <p class="mb-1"><strong>Email:</strong> ${escapeHtmlText(booking.user_details?.email || 'N/A')}</p>
+                                    <p class="mb-1"><strong>Phone:</strong> ${escapeHtmlText(booking.contact_phone || booking.user_details?.phone || 'N/A')}</p>
+                                    <p class="mb-1"><strong>Topic:</strong> ${escapeHtmlText(booking.topic_details?.name || 'N/A')}</p>
+                                    <p class="mb-1"><strong>Language:</strong> ${escapeHtmlText(booking.language_details?.name || 'N/A')}</p>
+                                    ${booking.time_slot_details ? `
+                                        <p class="mb-2"><strong>Scheduled:</strong> ${escapeHtmlText(booking.time_slot_details.date)} at ${escapeHtmlText(booking.time_slot_details.time)}</p>
+                                    ` : ''}
+                                    ${actionHtml}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    container.innerHTML = '<div class="col-12 text-center"><p class="text-muted">No bookings found</p></div>';
+                }
+            } catch (error) {
+                console.error('Error loading bookings:', error);
+                container.innerHTML = '<div class="col-12 text-center"><p class="text-danger">Error loading bookings</p></div>';
+            }
+        }
+
+        const loadActiveVideoCalls = loadBookings;
+
+        async function confirmBooking(bookingId) {
+            try {
+                const cookieMatch = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+                const csrf = cookieMatch ? decodeURIComponent(cookieMatch[1]) : '';
+                const headers = { 'Content-Type': 'application/json' };
+                if (csrf) headers['X-CSRFToken'] = csrf;
+
+                const response = await fetch(`/api/bookings/${bookingId}/confirm/`, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers,
+                    body: JSON.stringify({})
+                });
+                if (response.ok) {
+                    await loadBookings();
+                } else {
+                    const err = await response.json().catch(() => ({}));
+                    alert('Error confirming booking: ' + (err.error || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Error confirming booking:', error);
+                alert('Error confirming booking: ' + error.message);
+            }
+        }
+
+        async function initiateCall(bookingId, astrologerId, userId) {
+            if (isJoiningCall) return;
+            try {
+                const cookieMatch = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+                const csrf = cookieMatch ? decodeURIComponent(cookieMatch[1]) : '';
+                const headers = { 'Content-Type': 'application/json' };
+                if (csrf) headers['X-CSRFToken'] = csrf;
+
+                const response = await fetch('/api/video/initiate/', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers,
+                    body: JSON.stringify({
+                        astrologer_id: astrologerId,
+                        booking_id: bookingId,
+                        user_id: userId
+                    })
+                });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    alert(data.error || data.message || 'Unable to start call.');
+                    await loadBookings();
+                    return;
+                }
+                currentBookingId = bookingId;
+                await joinVideoCall(data.id, bookingId);
+            } catch (error) {
+                console.error('Error initiating call:', error);
+                alert('Error initiating call: ' + error.message);
+            }
+        }
+
+        async function joinVideoCall(callId, bookingId = null) {
+            if (isJoiningCall) return;
+            isJoiningCall = true;
+            try {
+                await cleanupMediaAndClient();
+
+                const response = await fetch(`/api/video/join/${callId}/`, { cache: 'no-store' });
+                const callData = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    alert(callData.error || callData.message || 'Unable to join call.');
+                    currentBookingId = null;
+                    await loadBookings();
+                    return;
+                }
+
+                if (bookingId || callData.booking) {
+                    currentBookingId = bookingId || callData.booking;
+                }
+
+                const remoteNameEl = document.getElementById('remote-name-pill');
+                if (remoteNameEl) {
+                    remoteNameEl.textContent = callData.user_name || 'Customer';
+                }
+
+                const modalEl = document.getElementById('video-call-interface');
+                const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+                modal.show();
+                setCallStatus('Connecting...');
+                currentCallId = callId;
+                loadBookings();
+
+                await initializeAgora(callData.channel_name, callData.agora_token);
+            } catch (error) {
+                console.error('Error joining call:', error);
+                alert('Error joining call: ' + error.message);
+                currentBookingId = null;
+                await cleanupMediaAndClient();
+                await loadBookings();
+            } finally {
+                isJoiningCall = false;
+            }
+        }
+
+        async function initializeAgora(channelName, token) {
+            const appId = '96dfda91444047d18702f2c4fe78ff9d';
+
+            if (!token) {
+                alert('Could not get a call token. Please refresh the page and try again.');
+                const modal = bootstrap.Modal.getInstance(document.getElementById('video-call-interface'));
+                if (modal) modal.hide();
+                return;
+            }
+
+            agoraClient = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
+
+            async function handleUserPublished(user, mediaType) {
+                const subKey = `${user.uid}_${mediaType}`;
+                if (activeSubscriptions.has(subKey)) return;
+                activeSubscriptions.add(subKey);
+
+                try {
+                    await agoraClient.subscribe(user, mediaType);
+                    startCallTimer();
+                    if (currentCallId && callConnectedAtMs !== null) {
+                        updateCallStatus(currentCallId, 'connected');
+                    }
+
+                    if (mediaType === 'video' && user.videoTrack) {
+                        const remoteContainer = document.getElementById('remote-video');
+                        if (remoteContainer) {
+                            remoteContainer.innerHTML = '';
+                            user.videoTrack.play(remoteContainer);
+                        }
+                        setCallStatus('');
+                    }
+                    if (mediaType === 'audio' && user.audioTrack) {
+                        user.audioTrack.play();
+                        const remoteContainer = document.getElementById('remote-video');
+                        if (remoteContainer && !remoteContainer.hasChildNodes()) {
+                            setCallStatus('Customer connected (audio)');
+                        }
+                    }
+                } catch (err) {
+                    activeSubscriptions.delete(subKey);
+                    console.error('Error subscribing to remote track:', err);
+                }
+            }
+
+            // Register event listeners once BEFORE joining
+            agoraClient.on('user-published', handleUserPublished);
+
+            agoraClient.on('user-unpublished', (user, mediaType) => {
+                activeSubscriptions.delete(`${user.uid}_${mediaType}`);
+                if (mediaType === 'video') {
+                    if (user && user.videoTrack) {
+                        try { user.videoTrack.stop(); } catch (e) {}
+                    }
+                    const remoteContainer = document.getElementById('remote-video');
+                    if (remoteContainer) {
+                        remoteContainer.innerHTML = '';
+                    }
+                    const stillPresent = agoraClient && Array.isArray(agoraClient.remoteUsers)
+                        && agoraClient.remoteUsers.some(u => u.uid === user.uid);
+                    setCallStatus(stillPresent ? 'Customer camera off' : 'Waiting for customer...');
+                }
+            });
+
+            agoraClient.on('user-left', (user) => {
+                activeSubscriptions.delete(`${user.uid}_video`);
+                activeSubscriptions.delete(`${user.uid}_audio`);
+                const hasOtherVideo = agoraClient && Array.isArray(agoraClient.remoteUsers)
+                    && agoraClient.remoteUsers.some(u => u.uid !== user.uid && u.hasVideo);
+                if (!hasOtherVideo) {
+                    const remoteContainer = document.getElementById('remote-video');
+                    if (remoteContainer) {
+                        remoteContainer.innerHTML = '';
+                    }
+                    setCallStatus('Customer left — waiting for customer...');
+                }
+            });
+
+            await agoraClient.join(appId, channelName, token, null);
+            if (activeSubscriptions.size === 0) {
+                setCallStatus('Waiting for customer...');
+            }
+
+            if (Array.isArray(agoraClient.remoteUsers)) {
+                for (const remoteUser of agoraClient.remoteUsers) {
+                    if (remoteUser.hasVideo) await handleUserPublished(remoteUser, 'video');
+                    if (remoteUser.hasAudio) await handleUserPublished(remoteUser, 'audio');
+                }
+            }
+
+            // Initialize microphone and camera independently so one never blocks the other
+            try {
+                localAudioTrack = await AgoraRTC.createMicrophoneAudioTrack();
+            } catch (micErr) {
+                console.warn('Microphone initialization failed, continuing with camera:', micErr);
+                localAudioTrack = null;
+                const muteBtn = document.getElementById('mute-btn');
+                if (muteBtn) {
+                    muteBtn.disabled = true;
+                    muteBtn.innerHTML = '<i class="fas fa-microphone-slash"></i>';
+                    muteBtn.classList.add('ctrl-off');
+                }
+            }
+
+            try {
+                localVideoTrack = await AgoraRTC.createCameraVideoTrack();
+                clearCameraError();
+                const localContainer = document.getElementById('local-video');
+                if (localContainer) {
+                    localContainer.innerHTML = '';
+                    localVideoTrack.play(localContainer);
+                }
+            } catch (camErr) {
+                console.error('Camera initialization failed:', camErr);
+                localVideoTrack = null;
+                showCameraError(camErr);
+                const videoBtn = document.getElementById('video-btn');
+                if (videoBtn) {
+                    videoBtn.disabled = true;
+                    videoBtn.innerHTML = '<i class="fas fa-video-slash"></i>';
+                    videoBtn.classList.add('ctrl-off');
+                }
+            }
+
+            const tracksToPublish = [localAudioTrack, localVideoTrack].filter(Boolean);
+            if (tracksToPublish.length > 0) {
+                await agoraClient.publish(tracksToPublish);
+            }
+        }
+
+        async function endVideoCall(options = {}) {
+            if (isEndingCall) return;
+            isEndingCall = true;
+            const timedOut = Boolean(options && options.timedOut);
+            const remoteEnded = Boolean(options && options.remoteEnded);
+            try {
+                const endedCallId = currentCallId;
+                if (endedCallId && !timedOut && !remoteEnded) {
+                    await updateCallStatus(endedCallId, 'ended');
+                }
+                await cleanupMediaAndClient();
+                setCallStatus('');
+
+                const modalEl = document.getElementById('video-call-interface');
+                const modal = bootstrap.Modal.getInstance(modalEl);
+                if (modal) {
+                    modal.hide();
+                }
+                currentCallId = null;
+                currentBookingId = null;
+                await loadBookings();
+
+                if (timedOut) {
+                    alert('20 minutes consultation completed. The call has been disconnected.');
+                }
+            } finally {
+                isEndingCall = false;
+            }
+        }
+
+        async function updateCallStatus(callId, status) {
+            const cookieMatch = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+            const csrf = cookieMatch ? decodeURIComponent(cookieMatch[1]) : '';
+            const headers = { 'Content-Type': 'application/json' };
+            if (csrf) headers['X-CSRFToken'] = csrf;
+
+            try {
+                await fetch(`/api/video/update-status/${callId}/`, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers,
+                    body: JSON.stringify({ status })
+                });
+            } catch (error) {
+                console.error('Error updating call status:', error);
+            }
+        }
+
+        async function toggleMute() {
+            if (!localAudioTrack) return;
+            await localAudioTrack.setEnabled(!localAudioTrack.enabled);
+            const btn = document.getElementById('mute-btn');
+            btn.innerHTML = localAudioTrack.enabled
+                ? '<i class="fas fa-microphone"></i>'
+                : '<i class="fas fa-microphone-slash"></i>';
+            btn.classList.toggle('ctrl-off', !localAudioTrack.enabled);
+        }
+
+        async function toggleVideo() {
+            if (!localVideoTrack) return;
+            await localVideoTrack.setEnabled(!localVideoTrack.enabled);
+            const btn = document.getElementById('video-btn');
+            btn.innerHTML = localVideoTrack.enabled
+                ? '<i class="fas fa-video"></i>'
+                : '<i class="fas fa-video-slash"></i>';
+            btn.classList.toggle('ctrl-off', !localVideoTrack.enabled);
+        }
+
+        // Initialize
+        document.getElementById('video-call-interface').addEventListener('hidden.bs.modal', () => {
+            if (agoraClient || localAudioTrack || localVideoTrack) {
+                endVideoCall();
+            }
+        });
+        checkAuth();
+        loadAstrologerName();
+        loadBookings();
+        setInterval(loadBookings, 10000); // Refresh every 10 seconds
+    </script>
+</body>
+</html>
